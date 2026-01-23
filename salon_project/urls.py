@@ -12,8 +12,9 @@ urlpatterns = [
     
     # Root URL
     path('', include('salon_main_pages.urls')),
-    path('', include('booking.urls')), 
-    path('adminpanel/', include('admin_panel.urls')), 
+    path('', include('booking.urls')),
+    path('otp/', include('otp.urls')),
+    path('adminpanel/', include('admin_panel.urls')),
 ]
 
 # Admin site customizations
