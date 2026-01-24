@@ -2,12 +2,18 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from .views import admin_dashboard, admin_inventory
+from .views import admin_dashboard, admin_inventory,admin_appointments,admin_services,admin_staffs,admin_customers,admin_billing,admin_settings
 
 urlpatterns = [
     # Default admin site
     path('dashboard/', admin_dashboard, name='adminpanel-dashboard'),
     path('inventory/', admin_inventory, name='adminpanel-inventory'),
+    path('appointments/', admin_appointments, name='adminpanel-appointments'),
+    path('services/', admin_services, name='adminpanel-services'),
+    path('staffs/', admin_staffs, name='adminpanel-staffs'),
+    path('customers/', admin_customers, name='adminpanel-customers'),
+    path('billing/', admin_billing, name='adminpanel-billing'),
+    path('settings/', admin_settings, name='adminpanel-settings'),
 
 
 ]

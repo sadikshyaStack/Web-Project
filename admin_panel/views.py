@@ -71,4 +71,27 @@ def admin_inventory(request):
     }
 
     return render(request, 'salon_admin/inventory.html', context)
+    
+@login_required
+def admin_appointments(request):
+    return render(request, 'admin/appointments.html')
 
+@login_required
+def admin_services(request):
+    return render(request, 'admin/services.html')
+
+@login_required
+def admin_staffs(request):
+    return render(request, 'admin/staffs.html')
+
+@login_required
+def admin_customers(request):
+    return render(request, 'admin/customers.html')
+
+@login_required
+def admin_billing(request):
+    return render(request, 'admin/billing.html')
+
+@login_required
+def admin_settings(request):
+    return render(request, 'admin/settings.html')

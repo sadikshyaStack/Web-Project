@@ -3,31 +3,51 @@
         <h3><i class="bi bi-scissors me-2"></i>Admin</h3>
     </div>
 
-    <a href="{% url 'adminpanel-dashboard' %}" class="admin-nav-link">
-        <i class="fas fa-tachometer-alt"></i> Dashboard
-    </a>
+    <div class="admin-sidebar-nav">
+        <div class="admin-nav-title">Main</div>
 
-    <a href="{% url 'adminpanel-services'  %}" class="admin-nav-link">
-        <i class="fas fa-spa"></i> Services
-    </a>
+        <!-- Dashboard -->
+        <a href="{% url 'adminpanel-dashboard' %}" class="admin-nav-link">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
 
-    <a href="{% url 'adminpanel-staff' %}" class="admin-nav-link">
-        <i class="fas fa-users"></i> Staffs
-    </a>
+        <!-- Inventory -->
+        <a href="{% url 'adminpanel-inventory' %}" class="admin-nav-link">
+            <i class="fas fa-boxes"></i> Inventory
+        </a>
 
-    <a href="{% url 'adminpanel-customers' %}" class="admin-nav-link">
-        <i class="fas fa-user-friends"></i> Customers
-    </a>
+        <!-- Appointments -->
+        <a href="{% url 'adminpanel-appointments' %}" class="admin-nav-link">
+            <i class="fas fa-calendar-check"></i> Appointments
+        </a>
 
-    <a href="{% url 'adminpanel-appointments' %}" class="admin-nav-link">
-        <i class="far fa-calendar-alt"></i> Appointments
-    </a>
+        <!-- Services -->
+        <a href="{% url 'adminpanel-services' %}" class="admin-nav-link">
+            <i class="fas fa-cut"></i> Services
+        </a>
 
-    <a href="{% url 'adminpanel-inventory' %}" class="admin-nav-link">
-        <i class="fas fa-boxes"></i> Inventory
-    </a>
+        <!-- Staff -->
+        <a href="{% url 'adminpanel-staffs' %}" class="admin-nav-link">
+            <i class="fas fa-user-tie"></i> Staff
+        </a>
 
-    <a href="{% url 'adminpanel-billing' %}" class="admin-nav-link">
-        <i class="fas fa-file-invoice-dollar"></i> Billing
-    </a>
+        <!-- Customers -->
+        <a href="{% url 'adminpanel-customers' %}" class="admin-nav-link">
+            <i class="fas fa-users"></i> Customers
+        </a>
+
+        <div class="admin-nav-title">Finance</div>
+
+        <!-- Billing -->
+        <a href="{% url 'adminpanel-billing' %}" class="admin-nav-link">
+            <i class="fas fa-file-invoice-dollar"></i> Billing
+        </a>
+
+        <div class="admin-nav-title">System</div>
+
+        <!-- Settings -->
+        <a href="{% url 'adminpanel-settings' %}" class="admin-nav-link">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+    </div>
 </div>
