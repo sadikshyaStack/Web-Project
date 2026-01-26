@@ -1,0 +1,83 @@
+{% extends "salon_admin/base.html" %}
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Services</h3>
+        <a href="#" class="btn btn-dark">+ Add Service</a>
+    </div>
+
+    <!-- Search -->
+    <form method="get" class="d-flex mb-3">
+        <input type="text" name="search" class="form-control me-2"
+               placeholder="Search service..."
+               value="{{ request.GET.search }}">
+        <button class="btn btn-outline-secondary">Search</button>
+    </form>
+
+    <div class="row">
+        <!-- Table -->
+        <div class="col-md-9">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Active</th>
+                        <th>Created At</th>
+                        <th>Preview</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                    <tr>
+                        <td>{{ service.name }}</td>
+                        <td>
+                            {% if service.is_active %}
+                                <span class="badge bg-success">Yes</span>
+                            {% else %}
+                                <span class="badge bg-danger">No</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ service.created_at|date:"M d, Y h:i A" }}</td>
+                        <td>
+                            {% if service.icon %}
+                                <img src="{{ service.icon.url }}" width="40">
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="#" class="btn btn-sm btn-success">Edit</a>
+                            <a href="#" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No services found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Filters -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">Filter</div>
+                <div class="card-body">
+                    <a href="?is_active=yes" class="d-block">Active</a>
+                    <a href="?is_active=no" class="d-block">Inactive</a>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

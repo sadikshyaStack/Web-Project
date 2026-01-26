@@ -1426,3 +1426,8 @@ input.error, select.error, textarea.error {
                 margin: 0.25rem 0;
             }
         }
+
+.status-pending { background:#ffc107; padding:4px 8px; border-radius:5px; }
+.status-confirmed { background:#0d6efd; color:#fff; padding:4px 8px; border-radius:5px; }
+.status-completed { background:#198754; color:#fff; padding:4px 8px; border-radius:5px; }
+.status-cancelled { background:#dc3545; color:#fff; padding:4px 8px; border-radius:5px; }

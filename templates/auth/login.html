@@ -51,7 +51,7 @@
 
                         <!-- Login Form -->
                         <div id="loginSection">
-                            <h2 class="font-dancing-script text-primary text-center mb-4">Welcome Back</h3>
+                            <h2 class="font-dancing-script text-primary text-center mb-4">Welcome</h3>
                             <form method="POST" action="{% url 'login' %}">
                                 {% csrf_token %}
 
@@ -79,6 +79,10 @@
                                         placeholder="Enter your password"
                                         required
                                     >
+                                </div>
+                                <!-- Forgot Password Link -->
+                                    <div class="mb-3 text-end">
+                                         <a href="{% url 'password_reset' %}" style="color: #D4AF37; text-decoration: none;">Forgot Password?</a>
                                 </div>
                                 <button type="submit" class="btn w-100 py-2" style="background-color: #D4AF37; border: none; color: #000; font-weight: 600;">Sign In</button>
                                 <p class="text-center mt-3">Don't have an account? <a href="{% url 'register' %}" id="showRegister" style="color: #D4AF37; text-decoration: none;">Register here</a></p>

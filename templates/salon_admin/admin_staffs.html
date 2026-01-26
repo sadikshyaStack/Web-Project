@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Staff Management</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Staff Management</h2>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search & Filter -->
+    <form method="GET" class="row g-3 mb-3">
+        <div class="col-md-4">
+            <input type="text" name="search" placeholder="Search by name, email, or position"
+                   value="{{ search|default:'' }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <select name="is_active" class="form-select">
+                <option value="">-- All Status --</option>
+                <option value="yes" {% if is_active == 'yes' %}selected{% endif %}>Active</option>
+                <option value="no" {% if is_active == 'no' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+        <div class="col-md-3 text-end">
+            <a href="{% url 'admin_panel:add-staff' %}" class="btn btn-success">Add New Staff</a>
+        </div>
+    </form>
+
+    <!-- Staff Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Position</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for staff in staffs %}
+            <tr>
+                <td>{{ staff.id }}</td>
+                <td>{{ staff.first_name }} {{ staff.last_name }}</td>
+                <td>{{ staff.email }}</td>
+                <td>{{ staff.phone }}</td>
+                <td>{{ staff.position }}</td>
+                <td>
+                    {% if staff.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'admin_panel:edit-staff' staff.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'admin_panel:delete-staff' staff.id %}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('Are you sure you want to delete this staff?');">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="7" class="text-center">No staff found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
