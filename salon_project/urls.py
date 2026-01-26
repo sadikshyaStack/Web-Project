@@ -14,7 +14,7 @@ urlpatterns = [
     # Root URL
     path('', include('salon_main_pages.urls')),
     path('', include('booking.urls')),
-    path('adminpanel/', include('admin_panel.urls')),
+    path('adminpanel/', include(('admin_panel.urls', 'admin_panel'), namespace='admin_panel')),
     
     # Forgot Password
     path(

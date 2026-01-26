@@ -167,17 +167,17 @@ button:hover {
     <div class="appointment-container">
         <h2>Reserve Your Spot</h2>
 
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="margin-bottom: 15px;">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
         <form id="appointmentForm" method="POST" action="{% url 'appointments' %}">
             {% csrf_token %}
-
-            {% if messages %}
-              {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                  {{ message }}
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-              {% endfor %}
-            {% endif %}
 
             {% if services %}
             <h3>Select Services</h3>
@@ -267,6 +267,18 @@ button:hover {
 
 
 document.addEventListener('DOMContentLoaded', function () {
+
+    // Remove duplicate alert messages
+    const alerts = document.querySelectorAll('.alert');
+    const seenMessages = new Set();
+    alerts.forEach(alert => {
+        const messageText = alert.textContent.trim();
+        if (seenMessages.has(messageText)) {
+            alert.remove(); // Remove duplicate
+        } else {
+            seenMessages.add(messageText);
+        }
+    });
 
     // Toggle service box ONLY via checkbox
     document.querySelectorAll('.service-card input[type="checkbox"]').forEach(checkbox => {

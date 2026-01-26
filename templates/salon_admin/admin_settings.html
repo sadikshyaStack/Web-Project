@@ -1,0 +1,130 @@
+{% extends "salon_admin/base.html" %}
+{% load static %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">System Settings</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- System Overview -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">Services</h5>
+                </div>
+                <div class="admin-card-body">
+                    <h3>{{ total_services }}</h3>
+                    <p class="text-muted mb-0">Total Services</p>
+                    <small class="text-success">{{ active_services }} Active</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">Staff</h5>
+                </div>
+                <div class="admin-card-body">
+                    <h3>{{ total_staff }}</h3>
+                    <p class="text-muted mb-0">Active Staff Members</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">System Status</h5>
+                </div>
+                <div class="admin-card-body">
+                    <span class="badge bg-success fs-6">Operational</span>
+                    <p class="text-muted mb-0 mt-2">All systems running normally</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Form -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h5 class="admin-card-title">General Settings</h5>
+        </div>
+        <div class="admin-card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Business Name</label>
+                    <input type="text" class="form-control" value="Glamour Touch" readonly>
+                    <small class="text-muted">Contact administrator to change</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Business Hours</label>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <input type="time" class="form-control" value="09:00" readonly>
+                            <small class="text-muted">Opening Time</small>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="time" class="form-control" value="18:00" readonly>
+                            <small class="text-muted">Closing Time</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Appointment Settings</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" checked disabled>
+                        <label class="form-check-label">
+                            Allow same-day appointments (2 hours advance notice required)
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" disabled>
+                    Save Settings
+                </button>
+                <small class="text-muted d-block mt-2">Settings are managed by system administrator</small>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-card mt-4">
+        <div class="admin-card-header">
+            <h5 class="admin-card-title">Quick Actions</h5>
+        </div>
+        <div class="admin-card-body">
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <a href="{% url 'admin_panel:adminpanel-services' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-cut me-2"></i>Manage Services
+                    </a>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <a href="{% url 'admin_panel:adminpanel-staffs' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-user-tie me-2"></i>Manage Staff
+                    </a>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <a href="{% url 'admin_panel:adminpanel-appointments' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-calendar-check me-2"></i>View Appointments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,14 +1,11 @@
+{% extends "salon_admin/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Staff Management</title>
-    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
-</head>
-<body>
-<div class="container mt-5">
-    <h2>Staff Management</h2>
+
+{% block title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Staff Management</h2>
 
     <!-- Messages -->
     {% if messages %}
@@ -34,7 +31,7 @@
             <button type="submit" class="btn btn-primary">Filter</button>
         </div>
         <div class="col-md-3 text-end">
-            <a href class="btn btn-success">Add New Staff</a>
+            <a href="{% url 'admin_panel:add-staff' %}" class="btn btn-success">Add New Staff</a>
         </div>
     </form>
 
@@ -78,7 +75,4 @@
         </tbody>
     </table>
 </div>
-
-<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-</body>
-</html>
+{% endblock %}

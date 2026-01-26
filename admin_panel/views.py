@@ -1,11 +1,10 @@
 from django.shortcuts import render,redirect,get_object_or_404
-from booking.models import InventoryItem, Service,User
+from booking.models import InventoryItem, Service, User, Appointment, Staff as BookingStaff
 from .models import Staff
 from django.shortcuts import render
 from django.utils.timezone import now
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import Appointments
 
 
 @login_required(login_url='/login/')
@@ -19,11 +18,11 @@ def admin_dashboard(request):
 
     context = {
         # Stats
-        "today_appointments": Appointments.objects.filter(
+        "today_appointments": Appointment.objects.filter(
             appointment_date=today
         ).count(),
 
-        "pending_appointments": Appointments.objects.filter(
+        "pending_appointments": Appointment.objects.filter(
             status="pending"
         ).count(),
 
@@ -36,8 +35,8 @@ def admin_dashboard(request):
             is_active=True
         ).count(),
 
-        # Recent appointments (NO customer here)
-        "recent_appointments": Appointments.objects.all().order_by("-created_at")[:5],
+        # Recent appointments
+        "recent_appointments": Appointment.objects.select_related('staff').prefetch_related('services').order_by("-created_at")[:5],
           
         # Popular services
         "popular_services": Service.objects.filter(
@@ -77,28 +76,80 @@ def admin_appointments(request):
         appointment_id = request.POST.get("appointment_id")
         new_status = request.POST.get("status")
         try:
-            appointment = Appointments.objects.get(id=appointment_id)
+            appointment = Appointment.objects.get(id=appointment_id)
             appointment.status = new_status
             appointment.save()
-        except Appointments.DoesNotExist:
+            messages.success(request, f"Appointment status updated to {new_status}.")
+        except Appointment.DoesNotExist:
             messages.error(request, "Appointment not found.")
-        return redirect('admin_panel:appointments')
+        return redirect('admin_panel:adminpanel-appointments')
 
     status_filter = request.GET.get('status')
+    search_query = request.GET.get('search', '')
 
+    # Base queryset
+    appointments = Appointment.objects.select_related('staff').prefetch_related('services').all()
+
+    # Apply filters
     if status_filter:
-        appointments = Appointments.objects.filter(status=status_filter)
-    else:
-        appointments = Appointments.objects.all()
-    context={
-        'appointments':appointments,
-        'status_filter':status_filter
+        appointments = appointments.filter(status=status_filter)
+    
+    if search_query:
+        appointments = appointments.filter(
+            name__icontains=search_query
+        ) | appointments.filter(
+            email__icontains=search_query
+        ) | appointments.filter(
+            phone__icontains=search_query
+        )
+
+    # Order by most recent first
+    appointments = appointments.order_by('-created_at')
+
+    context = {
+        'appointments': appointments,
+        'status_filter': status_filter,
+        'search_query': search_query
     }
-    return render(request, 'salon_admin/admin_appointment.html',context) 
+    return render(request, 'salon_admin/admin_appointment.html', context) 
 
 @login_required(login_url='/login/')
 def admin_availableslots(request):
-    return render(request, 'salon_admin/availableslots.html')
+    if not (request.user.is_superuser or request.user.is_staff):
+        messages.error(request, "Only Admins or staff are authorized to access this page.")
+        return redirect('/login')
+
+    from booking.models import AvailableSlot, Staff as BookingStaff
+    from datetime import datetime, timedelta
+    
+    # Get slots with staff info
+    slots = AvailableSlot.objects.select_related('staff', 'staff__user').all().order_by('-date', '-start_time')
+    
+    # Filter by date if provided
+    date_filter = request.GET.get('date')
+    if date_filter:
+        try:
+            filter_date = datetime.strptime(date_filter, '%Y-%m-%d').date()
+            slots = slots.filter(date=filter_date)
+        except ValueError:
+            pass
+    
+    # Filter by staff if provided
+    staff_filter = request.GET.get('staff')
+    if staff_filter:
+        slots = slots.filter(staff_id=staff_filter)
+    
+    # Get all staff for filter dropdown
+    all_staff = BookingStaff.objects.filter(is_active=True).select_related('user')
+    
+    context = {
+        'slots': slots,
+        'all_staff': all_staff,
+        'date_filter': date_filter,
+        'staff_filter': staff_filter
+    }
+    
+    return render(request, 'salon_admin/availableslots.html', context)
 
 @login_required(login_url='/login/')
 def admin_services(request):
@@ -175,7 +226,7 @@ def add_staff(request):
             is_active=is_active
         )
         messages.success(request, 'Staff added successfully!')
-        return redirect('admin_panel:admin-staffs')
+        return redirect('admin_panel:adminpanel-staffs')
     
     return render(request, 'salon_admin/add_staff.html')
 
@@ -191,7 +242,7 @@ def edit_staff(request, staff_id):
         staff.is_active = True if request.POST.get('is_active') == 'on' else False
         staff.save()
         messages.success(request, 'Staff updated successfully!')
-        return redirect('admin_panel:admin-staffs')
+        return redirect('admin_panel:adminpanel-staffs')
     
     return render(request, 'salon_admin/edit_staff.html', {'staff': staff})
 
@@ -200,16 +251,125 @@ def delete_staff(request, staff_id):
     staff = get_object_or_404(Staff, id=staff_id)
     staff.delete()
     messages.success(request, 'Staff deleted successfully!')
-    return redirect('admin_panel:admin-staffs')
+    return redirect('admin_panel:adminpanel-staffs')
 
 @login_required(login_url='/login/')
 def admin_customers(request):
-    return render(request, 'admin/customers.html')
+    if not (request.user.is_superuser or request.user.is_staff):
+        messages.error(request, "Only Admins or staff are authorized to access this page.")
+        return redirect('/login')
+
+    # Get all customers
+    customers = User.objects.filter(role='customer').order_by('-created_at')
+    
+    # Search filter
+    search_query = request.GET.get('search', '')
+    if search_query:
+        customers = customers.filter(
+            first_name__icontains=search_query
+        ) | customers.filter(
+            last_name__icontains=search_query
+        ) | customers.filter(
+            email__icontains=search_query
+        ) | customers.filter(
+            phone__icontains=search_query
+        )
+    
+    # Status filter
+    status_filter = request.GET.get('status')
+    if status_filter == 'active':
+        customers = customers.filter(is_active=True)
+    elif status_filter == 'inactive':
+        customers = customers.filter(is_active=False)
+    
+    # Get appointment counts for each customer
+    from booking.models import Appointment
+    for customer in customers:
+        customer.appointment_count = Appointment.objects.filter(email=customer.email).count()
+    
+    context = {
+        'customers': customers,
+        'search_query': search_query,
+        'status_filter': status_filter
+    }
+    
+    return render(request, 'salon_admin/admin_customers.html', context)
 
 @login_required(login_url='/login/')
 def admin_billing(request):
-    return render(request, 'admin/billing.html')
+    if not (request.user.is_superuser or request.user.is_staff):
+        messages.error(request, "Only Admins or staff are authorized to access this page.")
+        return redirect('/login')
+
+    from booking.models import Appointment, ServiceType
+    from django.db.models import Sum, Count, Q
+    from datetime import datetime, timedelta
+    
+    # Get all completed appointments for billing
+    appointments = Appointment.objects.filter(status='completed').select_related('staff').prefetch_related('services')
+    
+    # Calculate total revenue from completed appointments
+    total_revenue = 0
+    for appointment in appointments:
+        for service_type in appointment.services.all():
+            total_revenue += service_type.price
+    
+    # Get today's revenue
+    today = datetime.now().date()
+    today_appointments = appointments.filter(appointment_date=today)
+    today_revenue = 0
+    for appointment in today_appointments:
+        for service_type in appointment.services.all():
+            today_revenue += service_type.price
+    
+    # Get this month's revenue
+    month_start = today.replace(day=1)
+    month_appointments = appointments.filter(appointment_date__gte=month_start)
+    month_revenue = 0
+    for appointment in month_appointments:
+        for service_type in appointment.services.all():
+            month_revenue += service_type.price
+    
+    # Get recent billing records (completed appointments) with calculated totals
+    recent_bills = appointments.order_by('-appointment_date', '-appointment_time')[:20]
+    
+    # Calculate total for each bill
+    for bill in recent_bills:
+        bill.total_amount = sum(service.price for service in bill.services.all())
+    
+    context = {
+        'total_revenue': total_revenue,
+        'today_revenue': today_revenue,
+        'month_revenue': month_revenue,
+        'recent_bills': recent_bills,
+        'total_appointments': appointments.count()
+    }
+    
+    return render(request, 'salon_admin/admin_billing.html', context)
 
 @login_required(login_url='/login/')
 def admin_settings(request):
-    return render(request, 'admin/settings.html')
+    if not (request.user.is_superuser or request.user.is_staff):
+        messages.error(request, "Only Admins or staff are authorized to access this page.")
+        return redirect('/login')
+
+    from booking.models import Service, Staff as BookingStaff
+    from django.conf import settings
+    
+    if request.method == 'POST':
+        # Handle settings updates here if needed
+        messages.success(request, 'Settings updated successfully!')
+        return redirect('admin_panel:adminpanel-settings')
+    
+    # Get system stats
+    total_services = Service.objects.count()
+    active_services = Service.objects.filter(is_active=True).count()
+    total_staff = BookingStaff.objects.filter(is_active=True).count()
+    
+    context = {
+        'total_services': total_services,
+        'active_services': active_services,
+        'total_staff': total_staff,
+    }
+    
+    return render(request, 'salon_admin/admin_settings.html', context)

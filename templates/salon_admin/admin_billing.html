@@ -1,0 +1,111 @@
+{% extends "salon_admin/base.html" %}
+{% load static %}
+
+{% block title %}Billing & Revenue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Billing & Revenue Management</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Revenue Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">Total Revenue</h5>
+                </div>
+                <div class="admin-card-body">
+                    <h3 class="text-success">Rs {{ total_revenue|floatformat:2 }}</h3>
+                    <p class="text-muted mb-0">All time</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">Today's Revenue</h5>
+                </div>
+                <div class="admin-card-body">
+                    <h3 class="text-primary">Rs {{ today_revenue|floatformat:2 }}</h3>
+                    <p class="text-muted mb-0">Today</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="admin-card-title">This Month</h5>
+                </div>
+                <div class="admin-card-body">
+                    <h3 class="text-info">Rs {{ month_revenue|floatformat:2 }}</h3>
+                    <p class="text-muted mb-0">Current month</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bills -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h5 class="admin-card-title">Recent Billing Records</h5>
+            <span class="badge bg-secondary">{{ total_appointments }} Completed</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table admin-table">
+                <thead>
+                    <tr>
+                        <th>Appointment ID</th>
+                        <th>Customer</th>
+                        <th>Services</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Staff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in recent_bills %}
+                    <tr>
+                        <td>#{{ bill.id }}</td>
+                        <td>{{ bill.name }}</td>
+                        <td>
+                            {% for service in bill.services.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                No services
+                            {% endfor %}
+                        </td>
+                        <td>{{ bill.appointment_date }} {{ bill.appointment_time|time:"H:i" }}</td>
+                        <td>
+                            <strong>Rs {{ bill.total_amount|floatformat:2 }}</strong>
+                        </td>
+                        <td>
+                            {% if bill.staff %}
+                                {{ bill.staff.user.get_full_name|default:bill.staff.user.email }}
+                            {% else %}
+                                <span class="text-muted">Not assigned</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No billing records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

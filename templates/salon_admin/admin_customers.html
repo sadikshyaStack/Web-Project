@@ -1,0 +1,83 @@
+{% extends "salon_admin/base.html" %}
+{% load static %}
+
+{% block title %}Customers Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Customers Management</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="GET" class="d-flex">
+                <input type="text" name="search" class="form-control me-2"
+                       placeholder="Search by name, email, or phone..."
+                       value="{{ search_query|default:'' }}">
+                <button class="btn btn-outline-primary">Search</button>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            <div class="btn-group">
+                <a href="?status=active{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="btn btn-outline-secondary {% if status_filter == 'active' %}active{% endif %}">Active</a>
+                <a href="?status=inactive{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="btn btn-outline-secondary {% if status_filter == 'inactive' %}active{% endif %}">Inactive</a>
+                <a href="?{% if search_query %}search={{ search_query }}{% endif %}" 
+                   class="btn btn-outline-primary">All</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Appointments</th>
+                    <th>Status</th>
+                    <th>Joined Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>{{ customer.id|truncatechars:8 }}</td>
+                    <td>{{ customer.get_full_name|default:customer.email }}</td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.phone|default:"N/A" }}</td>
+                    <td>
+                        <span class="badge bg-info">{{ customer.appointment_count|default:0 }}</span>
+                    </td>
+                    <td>
+                        <span class="badge {% if customer.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if customer.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ customer.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No customers found that match your filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

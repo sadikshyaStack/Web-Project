@@ -53,7 +53,7 @@
 <div class="admin-card mb-4">
     <div class="admin-card-header">
         <h5 class="admin-card-title">Recent Appointments</h5>
-        <a href="{% url 'admin_appointments' %}" class="btn btn-outline-primary btn-sm">
+        <a href="{% url 'admin_panel:adminpanel-appointments' %}" class="btn btn-outline-primary btn-sm">
             <i class="fas fa-list me-1"></i> View All
         </a>
     </div>
@@ -73,14 +73,21 @@
                 {% for appt in recent_appointments %}
                 <tr>
                     <td>#{{ appt.id }}</td>
-                    <td>{{ appt.customer.get_full_name }}</td>
-                    <td>{{ appt.service.name }}</td>
-                    <td>{{ appt.date }} {{ appt.time }}</td>
+                    <td>{{ appt.name }}</td>
+                    <td>
+                        {% for service in appt.services.all %}
+                            {{ service.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            No services
+                        {% endfor %}
+                    </td>
+                    <td>{{ appt.appointment_date }} {{ appt.appointment_time|time:"H:i" }}</td>
                     <td>
                         <span class="badge 
                             {% if appt.status == 'pending' %}bg-warning
                             {% elif appt.status == 'confirmed' %}bg-primary
-                            {% else %}bg-success{% endif %}">
+                            {% elif appt.status == 'completed' %}bg-success
+                            {% else %}bg-danger{% endif %}">
                             {{ appt.get_status_display }}
                         </span>
                     </td>
@@ -101,7 +108,7 @@
         <div class="admin-card h-100">
             <div class="admin-card-header">
                 <h5 class="admin-card-title">Popular Services</h5>
-                <a href="{% url 'admin_services' %}" class="btn btn-outline-primary btn-sm">
+                <a href="{% url 'admin_panel:adminpanel-services' %}" class="btn btn-outline-primary btn-sm">
                     <i class="fas fa-plus me-1"></i> Add New
                 </a>
             </div>
@@ -111,16 +118,20 @@
                     <thead>
                         <tr>
                             <th>Service</th>
-                            <th>Category</th>
-                            <th>Price</th>
+                            <th>Description</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for service in popular_services %}
                         <tr>
                             <td>{{ service.name }}</td>
-                            <td>{{ service.category.name }}</td>
-                            <td>NPR {{ service.price }}</td>
+                            <td>{{ service.description|truncatewords:10|default:"No description" }}</td>
+                            <td>
+                                <span class="badge {% if service.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if service.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -138,7 +149,7 @@
         <div class="admin-card h-100">
             <div class="admin-card-header">
                 <h5 class="admin-card-title">Low Stock Items</h5>
-                <a href="{% url 'admin_inventory' %}" class="btn btn-outline-primary btn-sm">
+                <a href="{% url 'admin_panel:adminpanel-inventory' %}" class="btn btn-outline-primary btn-sm">
                     <i class="fas fa-box me-1"></i> Inventory
                 </a>
             </div>

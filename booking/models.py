@@ -236,10 +236,6 @@ class InventoryCategory(models.Model):
         super().save(*args, **kwargs)
 
 
-
-
-
-
 class InventoryItem(models.Model):
 
     class StockStatus(models.TextChoices):
