@@ -1021,6 +1021,10 @@ input.error, select.error, textarea.error {
             height: 100vh;
             z-index: 1000;
             transition: all 0.3s;
+
+             /* ✅ ENABLE SCROLL */
+               overflow-y: auto;
+               overflow-x: hidden;
         }
         
         .admin-sidebar-header {
@@ -1040,6 +1044,11 @@ input.error, select.error, textarea.error {
         
         .admin-sidebar-nav {
             padding: 1.5rem 0;
+
+             /* ✅ MENU SCROLL */
+            height: calc(100vh - var(--topbar-height));
+            overflow-y: auto;
+
         }
         
         .admin-nav-title {

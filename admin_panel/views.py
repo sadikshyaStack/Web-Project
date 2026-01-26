@@ -97,6 +97,10 @@ def admin_appointments(request):
     return render(request, 'salon_admin/admin_appointment.html',context) 
 
 @login_required(login_url='/login/')
+def admin_availableslots(request):
+    return render(request, 'salon_admin/availableslots.html')
+
+@login_required(login_url='/login/')
 def admin_services(request):
     services = Service.objects.all()
 
@@ -150,7 +154,7 @@ def admin_staffs(request):
         'search': search,
         'is_active': is_active
     }
-    return render(request, 'admin_panel/admin_staffs.html', context)
+    return render(request, 'salon_admin/admin_staffs.html', context)
 
 @login_required(login_url='/login/')
 def add_staff(request):
@@ -173,7 +177,7 @@ def add_staff(request):
         messages.success(request, 'Staff added successfully!')
         return redirect('admin_panel:admin-staffs')
     
-    return render(request, 'admin_panel/add_staff.html')
+    return render(request, 'salon_admin/add_staff.html')
 
 @login_required(login_url='/login/')
 def edit_staff(request, staff_id):
@@ -189,7 +193,7 @@ def edit_staff(request, staff_id):
         messages.success(request, 'Staff updated successfully!')
         return redirect('admin_panel:admin-staffs')
     
-    return render(request, 'admin_panel/edit_staff.html', {'staff': staff})
+    return render(request, 'salon_admin/edit_staff.html', {'staff': staff})
 
 @login_required(login_url='/login/')
 def delete_staff(request, staff_id):
