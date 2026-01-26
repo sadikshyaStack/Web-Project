@@ -43,6 +43,7 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
+                <th>Position</th>
                 <th>Status</th>
                 <th>Actions</th>
             </tr>
@@ -54,6 +55,7 @@
                 <td>{{ staff.first_name }} {{ staff.last_name }}</td>
                 <td>{{ staff.email }}</td>
                 <td>{{ staff.phone }}</td>
+                <td>{{ staff.position|default:"-" }}</td>
                 <td>
                     {% if staff.is_active %}
                         <span class="badge bg-success">Active</span>

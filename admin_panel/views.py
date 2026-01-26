@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.utils.timezone import now
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Q
 
 
 @login_required(login_url='/login/')
@@ -184,13 +185,10 @@ def admin_staffs(request):
     search = request.GET.get('search')
     if search:
         staffs = staffs.filter(
-            first_name__icontains=search
-        ) | staffs.filter(
-            last_name__icontains=search
-        ) | staffs.filter(
-            email__icontains=search
-        ) | staffs.filter(
-            position__icontains=search
+            Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+            | Q(email__icontains=search)
+            | Q(position__icontains=search)
         )
 
     # ✅ Active filter

@@ -43,6 +43,7 @@ class Staff(models.Model):
     last_name = models.CharField(max_length=50)
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=15)
+    position = models.CharField(max_length=120, blank=True, default="")
     date_joined = models.DateField(auto_now_add=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
