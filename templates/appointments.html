@@ -169,7 +169,7 @@ button:hover {
 
         {% if messages %}
           {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="margin-bottom: 15px;">
+            <div class="alert alert-{{ message.tags }}" role="alert" style="margin-bottom: 15px;">
               {{ message }}
               <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
@@ -236,7 +236,6 @@ button:hover {
                 <strong>Important Information:</strong>
                 <ul style="margin-top:10px; padding-left:18px;">
                     <li>Our service time is <strong>9:00 AM to 6:00 PM</strong> every day.</li>
-                    <li>Same-day appointments must be booked at least 2 hours in advance.</li>
                     <li>Due to high demand, appointments are subject to staff availability.</li>
                     <li>If staff is unavailable, your appointment may be cancelled.</li>
                     <li>Please arrive <strong>10 minutes early</strong> for your appointment.</li>
