@@ -1,12 +1,12 @@
 from django.shortcuts import render,redirect,get_object_or_404
-from booking.models import InventoryItem, Service, User, Appointment, Staff as BookingStaff
+from booking.models import InventoryItem, Service, User, Appointment, Staff as BookingStaff, Cancellation
 from .models import Staff
 from django.shortcuts import render
 from django.utils.timezone import now
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
-
+from django.core.paginator import Paginator
 
 @login_required(login_url='/login/')
 def admin_dashboard(request):
@@ -371,3 +371,91 @@ def admin_settings(request):
     }
     
     return render(request, 'salon_admin/admin_settings.html', context)
+
+@login_required(login_url='/login/')
+def admin_cancellations(request):
+    """Comprehensive cancellations management view"""
+    if not (request.user.is_superuser or request.user.is_staff):
+        messages.error(request, "Only Admins or staff are authorized to access this page.")
+        return redirect('/login')
+
+    # Get filters
+    reason_filter = request.GET.get('reason')
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
+    search_query = request.GET.get('search', '')
+    
+    # Base queryset with related data
+    cancellations = Cancellation.objects.select_related(
+        'user', 'appointment', 'appointment__staff', 'appointment__staff__user'
+    ).prefetch_related('appointment__services').all()
+    
+    # Apply filters
+    if reason_filter:
+        cancellations = cancellations.filter(reason=reason_filter)
+    
+    if date_from:
+        try:
+            from datetime import datetime
+            date_from_obj = datetime.strptime(date_from, '%Y-%m-%d').date()
+            cancellations = cancellations.filter(cancelled_at__date__gte=date_from_obj)
+        except ValueError:
+            pass
+    
+    if date_to:
+        try:
+            from datetime import datetime
+            date_to_obj = datetime.strptime(date_to, '%Y-%m-%d').date()
+            cancellations = cancellations.filter(cancelled_at__date__lte=date_to_obj)
+        except ValueError:
+            pass
+    
+    if search_query:
+        cancellations = cancellations.filter(
+            Q(user__email__icontains=search_query) |
+            Q(user__first_name__icontains=search_query) |
+            Q(user__last_name__icontains=search_query) |
+            Q(appointment__name__icontains=search_query) |
+            Q(appointment__email__icontains=search_query) |
+            Q(appointment__phone__icontains=search_query)
+        )
+    
+    # Order by most recent first
+    cancellations = cancellations.order_by('-cancelled_at')
+    
+    # Pagination
+    paginator = Paginator(cancellations, 20)  # 20 cancellations per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    # Statistics
+    total_cancellations = cancellations.count()
+    today_cancellations = cancellations.filter(
+        cancelled_at__date=now().date()
+    ).count()
+    
+    # Reason statistics
+    reason_stats = {}
+    for reason, label in Cancellation.REASON_CHOICES:
+        count = cancellations.filter(reason=reason).count()
+        if count > 0:
+            reason_stats[reason] = {
+                'label': label,
+                'count': count,
+                'percentage': round((count / total_cancellations) * 100, 1) if total_cancellations > 0 else 0
+            }
+    
+    context = {
+        'page_obj': page_obj,
+        'cancellations': page_obj,
+        'total_cancellations': total_cancellations,
+        'today_cancellations': today_cancellations,
+        'reason_stats': reason_stats,
+        'reason_choices': Cancellation.REASON_CHOICES,
+        'reason_filter': reason_filter,
+        'date_from': date_from,
+        'date_to': date_to,
+        'search_query': search_query
+    }
+    
+    return render(request, 'salon_admin/admin_cancellations.html', context)

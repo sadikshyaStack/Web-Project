@@ -1,202 +1,724 @@
 {% extends 'base.html' %}
+
 {% load static %}
+
 {% if not request.user.is_authenticated %}
+
     <script>
+
         window.location.href = "{% url 'home' %}";
+
     </script>
+
 {% endif %}
 
+
+
 {% block title %}Dashboard - Glamour Touch{% endblock %}
+
    {% block extra_css %}
+
     <style>
+
         /* Custom Dashboard Styles */
+
         .dashboard-header {
+
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+
             padding: 2rem 0;
+
             margin-bottom: 2rem;
+
         }
+
         
+
         .welcome-card {
+
             background: white;
+
             border-radius: 15px;
+
             padding: 2rem;
+
             box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+
             margin-bottom: 2rem;
+
         }
+
         
+
         .stat-card {
+
             background: white;
+
             border-radius: 15px;
+
             padding: 1.5rem;
+
             box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+
             transition: transform 0.3s ease, box-shadow 0.3s ease;
+
             height: 100%;
+
             border-left: 4px solid #d63384;
+
         }
+
         
+
         .stat-card:hover {
+
             transform: translateY(-5px);
+
             box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.1);
+
         }
+
         
+
         .stat-card i {
+
             font-size: 2.5rem;
+
             color: #d63384;
+
             margin-bottom: 1rem;
+
         }
+
         
+
         .service-card {
+
             background: white;
+
             border-radius: 15px;
+
             overflow: hidden;
+
             box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+
             transition: transform 0.3s ease;
+
             height: 100%;
+
         }
+
         
+
         .service-card:hover {
+
             transform: translateY(-5px);
+
         }
+
         
+
         .service-card img {
+
             width: 100%;
+
             height: 200px;
+
             object-fit: cover;
+
         }
+
         
+
         .appointment-table {
+
             background: white;
+
             border-radius: 15px;
+
             overflow: hidden;
+
             box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+
         }
+
         
+
         .status-pending {
+
             background-color: #fff3cd;
+
             color: #856404;
+
             padding: 0.25rem 0.5rem;
+
             border-radius: 50px;
+
             font-size: 0.8rem;
+
             font-weight: 500;
+
         }
+
         
+
         .status-confirmed {
+
             background-color: #d4edda;
+
             color: #155724;
+
             padding: 0.25rem 0.5rem;
+
             border-radius: 50px;
+
             font-size: 0.8rem;
+
             font-weight: 500;
+
         }
+
         
+
         .status-completed {
+
             background-color: #e2e3e5;
+
             color: #383d41;
+
             padding: 0.25rem 0.5rem;
+
             border-radius: 50px;
+
             font-size: 0.8rem;
+
             font-weight: 500;
+
         }
+
         
+
         .btn-pink {
+
             background-color: #d63384;
+
             color: white;
+
             border: none;
+
             padding: 0.5rem 1.5rem;
+
             border-radius: 50px;
+
             transition: all 0.3s ease;
+
         }
+
         
+
         .btn-pink:hover {
+
             background-color: #a61e5f;
+
             color: white;
+
             transform: translateY(-2px);
+
         }
+
         
+
         .btn-outline-pink {
+
             border: 1px solid #d63384;
+
             color: #d63384;
+
             padding: 0.5rem 1.5rem;
+
             border-radius: 50px;
+
             transition: all 0.3s ease;
+
         }
+
         
+
         .btn-outline-pink:hover {
+
             background-color: #d63384;
+
             color: white;
+
         }
+
     </style>
+
     {% endblock %}
 
+
+
     {% block content %}
+
     <!-- Dashboard Header -->
+
     <div class="dashboard-header">
+
         <div class="container">
+
             <div class="welcome-card">
-                <h1 class="font-dancing-script text-primary mb-2">Welcome Back,</h1>
+
+                <h1 class="font-dancing-script text-primary mb-2">Welcome</h1>
+
                 <h2 class="mb-4">{{ request.user.get_full_name|title|default:request.user.email }}</h2>
+
                 <p class="mb-0">Here's what's happening with your beauty appointments today.</p>
+
             </div>
+
         </div>
+
     </div>
+
+
 
     <!-- Stats Section -->
+
     <div class="container py-5">
+
         <div class="row g-4">
+
             <div class="col-md-6 col-lg-3">
+
                 <div class="stat-card">
+
                     <i class="fas fa-calendar-check"></i>
+
                     <h3 class="mb-1">{{ upcoming_count }}</h3>
+
                     <p class="mb-0 text-muted">Upcoming Appointments</p>
+
                 </div>
+
             </div>
+
             <div class="col-md-6 col-lg-3">
+
                 <div class="stat-card" style="border-color: #20c997;">
+
                     <i class="fas fa-check-circle" style="color: #20c997;"></i>
+
                     <h3 class="mb-1">{{ completed_count }}</h3>
+
                     <p class="mb-0 text-muted">Completed Appointments</p>
+
                 </div>
+
             </div>
+
             <div class="col-md-6 col-lg-3">
+
                 <div class="stat-card" style="border-color: #ffc107;">
+
                     <i class="fas fa-clock" style="color: #ffc107;"></i>
+
                     <h3 class="mb-1">{{ cancelled_count }}</h3>
+
                     <p class="mb-0 text-muted">Cancelled Appointment</p>
+
                 </div>
+
             </div>
+
             <div class="col-md-6 col-lg-3">
+
                 <div class="stat-card" style="border-color: #6f42c1;">
+
                     <i class="fas fa-spa" style="color: #6f42c1;"></i>
+
                     <h3 class="mb-1">{{ services_booked }}</h3>
+
                     <p class="mb-0 text-muted">Services Booked</p>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
+
+
 
     <!-- Quick Actions -->
+
     <div class="container py-3">
+
         <div class="d-flex justify-content-between align-items-center mb-4">
+
             <h3 class="mb-0">Quick Actions</h3>
+
         </div>
+
         <div class="row g-3">
+
             <div class="col-md-4">
+
                 <a href="{% url 'appointments' %}" class="btn btn-pink w-100 py-3">
+
                     <i class="fas fa-plus-circle me-2"></i>Book New Appointment
+
                 </a>
+
             </div>
+
             <div class="col-md-4">
+
                 <a href="{% url 'appointment_history' %}" class="btn btn-outline-pink w-100 py-3">
+
                     <i class="fas fa-history me-2"></i>View Appointment History
+
                 </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Upcoming Appointments -->
+
+    <div class="container py-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <h3 class="mb-0">Upcoming Appointments</h3>
+
+        </div>
+
+        <div class="appointment-table">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="bg-light">
+
+                        <tr>
+
+                            <th>Date & Time</th>
+
+                            <th>Service</th>
+
+                            <th>Types</th>
+
+                            <th>Status</th>
+
+                            <th>Staff</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% if appointments %}
+
+                        {% for appt in appointments %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="fw-bold">{{ appt.appointment_date|date:"M d, Y" }}</div>
+
+                                    <div class="text-muted">
+
+                                        {{ appt.appointment_time|time:"h:i A" }}
+
+                                    </div>
+
+                                </td>
+
+
+
+                               <td>
+
+                                    {% for type in appt.services.all %}
+
+                                        <span class="badge bg-light text-dark mb-1 d-inline-block">
+
+                                            {{ type.service.name }}
+
+                                        </span>
+
+                                    {% empty %}
+
+                                        <span class="text-muted">—</span>
+
+                                    {% endfor %}
+
+                                </td>
+
+
+
+                                <!-- SERVICE TYPES -->
+
+                                <td class="text-muted small">
+
+                                    {% for type in appt.services.all %}
+
+                                        <div>
+
+                                            {{ type.name }} — Rs {{ type.price }}
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        —
+
+                                    {% endfor %}
+
+                                </td>
+
+
+
+                            <td>
+
+                                {% if appt.status == 'confirmed' %}
+
+                                    <span class="status-confirmed">Confirmed</span>
+
+                                {% elif appt.status == 'pending' %}
+
+                                    <span class="status-pending">Pending</span>
+
+                                {% elif appt.status == 'completed' %}
+
+                                    <span class="status-completed">Completed</span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">Cancelled</span>
+
+                                {% endif %}
+
+                            </td>
+
+
+
+                            <td>
+
+                                 {% if appt.staff %}
+
+                                    {{ appt.staff.user.get_full_name }}
+
+                                {% else %}
+
+                                    Not assigned yet
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {% if appt.status in 'pending,confirmed' %}
+                                    <button class="btn btn-sm btn-outline-danger cancel-btn" 
+                                            data-appointment-id="{{ appt.id }}" 
+                                            data-appointment-date="{{ appt.appointment_date|date:'M d, Y' }}" 
+                                            data-appointment-time="{{ appt.appointment_time|time:'h:i A' }}">
+                                        <i class="fas fa-times me-1"></i>Cancel
+                                    </button>
+                                {% elif appt.status == 'completed' %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Completed
+                                    </span>
+                                {% endif %}
+                            </td>
+
+
+
+                    
+
+                        </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="6" class="text-center py-4 text-muted">
+
+                            No upcoming appointments found.
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelModalLabel">Cancel Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to cancel this appointment?</p>
+                    <p><strong>Date:</strong> <span id="cancelDate"></span></p>
+                    <p><strong>Time:</strong> <span id="cancelTime"></span></p>
+                    
+                    <!-- Cancellation Reason -->
+                    <div class="mt-3">
+                        <label for="cancelReason" class="form-label"><strong>Reason for cancellation:</strong></label>
+                        <select class="form-select" id="cancelReason" required>
+                            <option value="">Please select a reason...</option>
+                            <option value="Schedule conflict">Schedule conflict</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Feeling unwell">Feeling unwell</option>
+                            <option value="Work commitment">Work commitment</option>
+                            <option value="Personal reasons">Personal reasons</option>
+                            <option value="Found alternative service">Found alternative service</option>
+                            <option value="Financial reasons">Financial reasons</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        
+                        <div class="mt-2" id="otherReasonDiv" style="display: none;">
+                            <label for="otherReasonText" class="form-label">Please specify:</label>
+                            <textarea class="form-control" id="otherReasonText" rows="2" placeholder="Please explain your reason..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Keep Appointment</button>
+                    <button type="button" class="btn btn-danger" id="confirmCancel">Yes, Cancel Appointment</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Upcoming Appointments -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cancelModal = new bootstrap.Modal(document.getElementById('cancelModal'));
+            let currentAppointmentId = null;
+
+            // Handle cancel button clicks
+            document.querySelectorAll('.cancel-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    currentAppointmentId = this.dataset.appointmentId;
+                    document.getElementById('cancelDate').textContent = this.dataset.appointmentDate;
+                    document.getElementById('cancelTime').textContent = this.dataset.appointmentTime;
+                    // Reset form
+                    document.getElementById('cancelReason').value = '';
+                    document.getElementById('otherReasonText').value = '';
+                    document.getElementById('otherReasonDiv').style.display = 'none';
+                    cancelModal.show();
+                });
+            });
+
+            // Handle reason selection change
+            document.getElementById('cancelReason').addEventListener('change', function() {
+                const otherReasonDiv = document.getElementById('otherReasonDiv');
+                if (this.value === 'Other') {
+                    otherReasonDiv.style.display = 'block';
+                    document.getElementById('otherReasonText').required = true;
+                } else {
+                    otherReasonDiv.style.display = 'none';
+                    document.getElementById('otherReasonText').required = false;
+                }
+            });
+
+            // Handle confirm cancel
+            document.getElementById('confirmCancel').addEventListener('click', function() {
+                const reasonSelect = document.getElementById('cancelReason');
+                const otherReasonText = document.getElementById('otherReasonText');
+                
+                // Validate reason
+                if (!reasonSelect.value) {
+                    alert('Please select a reason for cancellation.');
+                    return;
+                }
+                
+                if (reasonSelect.value === 'Other' && !otherReasonText.value.trim()) {
+                    alert('Please specify the reason for cancellation.');
+                    return;
+                }
+                
+                // Build cancellation reason
+                let cancellationReason = reasonSelect.value;
+                if (reasonSelect.value === 'Other') {
+                    cancellationReason = `Other: ${otherReasonText.value.trim()}`;
+                }
+                
+                if (currentAppointmentId) {
+                    fetch(`/appointments/${currentAppointmentId}/cancel/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            reason: cancellationReason
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Appointment cancelled successfully!');
+                            location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while cancelling the appointment.');
+                    });
+                }
+                cancelModal.hide();
+            });
+
+            // Helper function to get CSRF token
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
+
+    <!-- Cancelled Appointments -->
+    {% if cancelled_appointments %}
     <div class="container py-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="mb-0">Upcoming Appointments</h3>
+            <h3 class="mb-0">Recently Cancelled Appointments</h3>
         </div>
         <div class="appointment-table">
             <div class="table-responsive">
@@ -208,20 +730,19 @@
                             <th>Types</th>
                             <th>Status</th>
                             <th>Staff</th>
+                            <th>Cancelled At</th>
                         </tr>
                     </thead>
                     <tbody>
-                    {% if appointments %}
-                        {% for appt in appointments %}
-                            <tr>
+                        {% for appt in cancelled_appointments %}
+                            <tr class="table-secondary">
                                 <td>
                                     <div class="fw-bold">{{ appt.appointment_date|date:"M d, Y" }}</div>
                                     <div class="text-muted">
                                         {{ appt.appointment_time|time:"h:i A" }}
                                     </div>
                                 </td>
-
-                               <td>
+                                <td>
                                     {% for type in appt.services.all %}
                                         <span class="badge bg-light text-dark mb-1 d-inline-block">
                                             {{ type.service.name }}
@@ -230,8 +751,6 @@
                                         <span class="text-muted">—</span>
                                     {% endfor %}
                                 </td>
-
-                                <!-- SERVICE TYPES -->
                                 <td class="text-muted small">
                                     {% for type in appt.services.all %}
                                         <div>
@@ -241,40 +760,32 @@
                                         —
                                     {% endfor %}
                                 </td>
-
-                            <td>
-                                {% if appt.status == 'confirmed' %}
-                                    <span class="status-confirmed">Confirmed</span>
-                                {% elif appt.status == 'pending' %}
-                                    <span class="status-pending">Pending</span>
-                                {% elif appt.status == 'completed' %}
-                                    <span class="status-completed">Completed</span>
-                                {% else %}
+                                <td>
                                     <span class="badge bg-danger">Cancelled</span>
-                                {% endif %}
-                            </td>
-
-                            <td>
-                                 {% if appt.staff %}
-                                    {{ appt.staff.user.get_full_name }}
-                                {% else %}
-                                    Not assigned yet
-                                {% endif %}
-                            </td>
-
-                    
-                        </tr>
-                    {% endfor %}
-                {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center py-4 text-muted">
-                            No upcoming appointments found.
-                        </td>
-                    </tr>
-                {% endif %}
-                </tbody>
+                                    {% if appt.cancelled_reason %}
+                                        <br><small class="text-muted">{{ appt.cancelled_reason }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if appt.staff %}
+                                        {{ appt.staff.user.get_full_name }}
+                                    {% else %}
+                                        Not assigned yet
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ appt.cancelled_at|date:"M d, Y" }}<br>
+                                        {{ appt.cancelled_at|time:"h:i A" }}
+                                    </small>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
                 </table>
             </div>
         </div>
     </div>
+    {% endif %}
+
 {% endblock %}

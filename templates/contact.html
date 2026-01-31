@@ -3,6 +3,14 @@
 
 {% block title %}Contact Us - Glamour Touch{% endblock %}
 
+{% block extra_css %}
+<style>
+    .contact-box p, .contact-box a {
+        line-height: 1.15 !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
     <!-- Hero Start -->
@@ -16,76 +24,71 @@
     <!-- Hero End -->
 
 
-    <!-- Contact Start -->
-    <div class="container-fluid py-5">
-        <div class="container">
-            <div class="text-center wow fadeIn" data-wow-delay="0.1s">
-                <h1 class="font-dancing-script text-primary">Contact</h1>
-                <h2 class="mb-5">Have Any Query? Contact Us</h2>
+   <!-- Contact Start -->
+<div class="container-fluid py-5 bg-white">
+    <div class="container">
+        <div class="text-center wow fadeIn" data-wow-delay="0.1s">
+            
+
+            <div class="row justify-content-center g-4">
+
+    <!-- Visit Us Box -->
+    <div class="col-md-4">
+        <div class="contact-box p-4 text-center h-100 position-relative" style="background: transparent;">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-gradient-to-r from-amber-500 to-amber-700 text-white" style="width: 50px; height: 50px; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.7);">
+                <span style="font-size: 1.5rem;">🏠</span>
             </div>
-            <div class="row justify-content-center">
-                <div class="col-lg-7">
-                   
-                    <div class="wow fadeIn" data-wow-delay="0.3s">
-                    <!-- ✅ SUCCESS MESSAGE -->
-                    {% if success %}
-                        <div class="alert alert-success text-center">
-                            Your message has been sent successfully!
-                        </div>
-                    {% endif %}  
-                    <!-- ✅ DJANGO FORM START -->
-                    <form method="post" action="{% url 'contact' %}" id="contactForm">
-                        {% csrf_token %}
-
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="text" class="form-control" name="name" id="name"
-                                           placeholder="Your Name" required>
-                                    <label for="name">Your Name</label>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="email" class="form-control" name="email" id="email"
-                                           placeholder="Your Email" required>
-                                    <label for="email">Your Email</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <input type="text" class="form-control" name="subject" id="subject"
-                                           placeholder="Subject" required>
-                                    <label for="subject">Subject</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <textarea class="form-control" name="message" id="message"
-                                              placeholder="Leave a message here"
-                                              style="height: 150px" required></textarea>
-                                    <label for="message">Message</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <button class="btn btn-primary w-100 py-3" type="submit">
-                                    SEND MESSAGE
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                    <!-- ✅ DJANGO FORM END -->
-
-                </div>
+            <h5 class="mb-3 mt-3">Visit Us</h5>
+            <p class="text-muted mb-3" style="font-size: 1rem;">Located where beauty meets convenience</p>
+            <div class="position-relative">
+                <p class="mb-0 fs-5 fw-bold text-dark" style="font-family: 'Times New Roman', serif;">
+                    Pokhara-7,Nepal
+                </p>
             </div>
         </div>
     </div>
+
+    <!-- Phone Box -->
+    <div class="col-md-4">
+        <div class="contact-box p-4 text-center h-100 position-relative" style="border-left: 4px solid rgba(0, 0, 0, 0.3); background: transparent;">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-gradient-to-r from-amber-500 to-amber-700 text-white" style="width: 50px; height: 50px; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.7);">
+                <span style="font-size: 1.5rem; filter: hue-rotate(180deg);">📞</span>
+            </div>
+            <h5 class="mb-3 mt-3">Call Us</h5>
+            <p class="text-muted mb-3" style="font-size: 1rem;">Got questions? Just call us!</p>
+            
+            <a href="tel:+9779846025702" class="d-block fs-5 fw-bold text-dark text-decoration-none mb-2" style="font-family: 'Times New Roman', serif;">
+                <span style="font-size: 1.2rem; filter: hue-rotate(180deg);"></span>
+                +977 9846025702
+            </a>
+            <a href="tel:+9779846856318" class="d-block fs-5 fw-bold text-dark text-decoration-none" style="font-family: 'Times New Roman', serif;">
+                <span style="font-size: 1.2rem; filter: hue-rotate(180deg);"></span>
+                +977 9846856318
+            </a>
+        </div>
+    </div>
+
+    <!-- Email Box -->
+    <div class="col-md-4">
+        <div class="contact-box p-4 text-center h-100 position-relative" style="border-left: 4px solid rgba(0, 0, 0, 0.3); background: transparent;">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-gradient-to-r from-amber-500 to-amber-700 text-white" style="width: 50px; height: 50px; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.7);">
+                <span style="font-size: 1.5rem; filter: hue-rotate(270deg);">✉️</span>
+            </div>
+            <h5 class="mb-3 mt-3">Mail Us</h5>
+            <p class="text-muted mb-3" style="font-size: 1rem;">Drop us a mail for any assistance</p>
+            <a href="mailto:glamourtouch58@gmail.com"
+               class="d-block fs-5 fw-bold text-dark text-decoration-none" style="font-family: 'Times New Roman', serif;">
+                glamourtouch58@gmail.com
+            </a>
+        </div>
+    </div>
+
+</div>
+</div>
 </div>
 <!-- Contact End -->
+
+
  <!-- Google Map Start -->
 <div class="container-fluid py-5">
     <div class="container">
@@ -94,18 +97,15 @@
             <h2 class="mb-5">Visit our salon at the location below:</h2>
         </div>
         <div class="row justify-content-center">
-            <div class="col-lg-8 col-md-10">
+            <div class="col-lg-11 col-md-12">
                 <!-- Google Maps iframe -->
                 <iframe
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3532.12345!2d83.971962!3d28.201429!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39975b1234567890%3A0xabcdef123456!2sGlamour+Touch+Salon!5e0!3m2!1sen!2snp!4v1670000000000!5m2!1sen!2snp"
-                  width="100%" height="300" style="border:0; border-radius:10px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                  width="100%" height="400" style="border:0; border-radius:10px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
                 </iframe>
             </div>
         </div>
     </div>
 </div>
 <!-- Google Map End -->
-
-
-
 {% endblock %}

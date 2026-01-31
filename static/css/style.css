@@ -806,14 +806,23 @@ html, body {
             font-weight: bold;
         }
         /*Appointment*/
-         .appointment-section {
-    padding: 80px 20px;
+    .appointment-section {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: 100px 20px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: url("../img/page-header.jpg") no-repeat center center/cover;
-    background-attachment: fixed;
-       }
+    justify-content: center;
+
+    background-image: url("../img/page-header.jpg");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+}
+
     .appointment-section h1 {
         font-family: 'Playfair Display', serif;
         font-size: 48px;

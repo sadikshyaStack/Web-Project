@@ -218,6 +218,17 @@ button:hover {
             </div>
             {% endfor %}
 
+            <!-- Staff Selection -->
+            <h4 style="margin-top: 20px;">Select Beautician</h4>
+            <select name="staff" id="staff" style="margin-bottom: 15px;">
+                <option value=""></option>
+                {% for staff in staff_members %}
+                    <option value="{{ staff.id }}">
+                        {{ staff.user.get_full_name|default:staff.user.email }}
+                        {% if staff.specialization %} - {{ staff.specialization }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
 
             <input type="tel" name="phone" id="phone" placeholder="Phone Number" style="margin-top: 18px;" required>
             <small id="phoneError" style="color: red; display: none;">

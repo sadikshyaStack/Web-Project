@@ -1,6 +1,6 @@
 import os
 import pymysql
-import mysql.connector
+pymysql.install_as_MySQLdb()
 from datetime import timedelta
 from decouple import config
 
@@ -31,6 +31,9 @@ EMAIL_HOST_USER = 'glamourtouch58@gmail.com'
 EMAIL_HOST_PASSWORD = 'uzrh yyzf ujck ynig'
 
 DEFAULT_FROM_EMAIL = 'Glamour Touch <glamourtouch58@gmail.com>'
+
+# Admin email for notifications
+ADMIN_EMAIL = 'admin@glamourtouchnepal.com'
 
 
 
@@ -126,7 +129,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'salon_db',
         'USER': 'root',  # Default MySQL username is 'root'
-        'PASSWORD': '',  # Replace with your MySQL root password
+        'PASSWORD': '123456789#',  # Replace with your MySQL root password
         'HOST': 'localhost',
         'PORT': '3306',
         'OPTIONS': {

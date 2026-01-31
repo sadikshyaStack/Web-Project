@@ -1,9 +1,12 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
 from django.contrib import messages
-from booking.models import Appointment, Contact, Service, User,ServiceType
+from django.core.mail import send_mail
+from django.conf import settings
+from django.db.models import Q
+from booking.models import Appointment, Contact, Service, User, ServiceType, Staff
 from datetime import datetime, time, timedelta
 from booking.utils import process_appointment_slot
 from django.http import Http404
@@ -50,7 +53,8 @@ def services(request):
 # Appointments
 @login_required(login_url='login')
 def appointments(request):
-    if request.user.role != 'customer':
+    # Allow customers and admin users to book appointments
+    if request.user.role != 'customer' and not request.user.is_superuser:
         messages.error(request, "You are not authorized to access this page.")
         return redirect('login')  # or redirect('home')
 
@@ -58,9 +62,11 @@ def appointments(request):
     # DATA FOR TEMPLATE (GET)
     # ----------------------------
     services = Service.objects.filter(is_active=True).prefetch_related('types')
+    staff_members = Staff.objects.filter(is_active=True, is_available=True).select_related('user')
 
     context = {
         'services': services,
+        'staff_members': staff_members,
     }
 
     # ----------------------------
@@ -154,13 +160,26 @@ def appointments(request):
 
 
         # ----------------------------
+        # STAFF SELECTION (NEW)
+        # ----------------------------
+        selected_staff_id = request.POST.get('staff')
+        selected_staff = None
+        if selected_staff_id:
+            try:
+                selected_staff = Staff.objects.get(id=selected_staff_id, is_active=True, is_available=True)
+            except Staff.DoesNotExist:
+                messages.error(request, "Selected staff member is not available.")
+                return redirect('appointments')
+
+        # ----------------------------
         # CREATE APPOINTMENT
         # ----------------------------
         appointment = Appointment.objects.create(
+            user=user,  # Link to logged-in user
             name=user.get_full_name() or user.username,
             email=user.email,
             phone=phone,
-
+            staff=selected_staff,  # Add selected staff or None
             appointment_date=appointment_date,
             appointment_time=selected_time,
         )
@@ -168,23 +187,63 @@ def appointments(request):
         # link selected service type
         appointment.services.add(*service_types)
 
-        # AUTO SLOT CHECK + EMAIL
-        slot_confirmed = process_appointment_slot(appointment)
+        # AUTO SLOT CHECK + EMAIL (but don't auto-confirm)
+        # Appointment stays in 'pending' status until admin approves
+        # slot_confirmed = process_appointment_slot(appointment)
+        
+        # Just check if staff is available, but don't confirm
+        from booking.utils import is_slot_available
+        slot_available = is_slot_available(appointment_date, selected_time, selected_staff)
+        
+        if not slot_available:
+            messages.error(request, "Selected time slot is not available. Please choose a different time.")
+            return redirect('appointments')
 
-        if slot_confirmed:
+        if slot_available:
+            # Send confirmation email to user
+            try:
+                print(f"Attempting to send email to: {user.email}")
+                send_mail(
+                    subject="Appointment Booked - Glamour Touch",
+                    message=(
+                        f"Dear {user.get_full_name() or user.email},\n\n"
+                        f"Your appointment has been successfully booked and is pending admin approval.\n\n"
+                        f"📅 Appointment Details:\n"
+                        f"Date: {appointment_date}\n"
+                        f"Time: {selected_time}\n"
+                        f"Staff: {selected_staff.user.get_full_name if selected_staff else 'To be assigned'}\n\n"
+                        f"Services: {', '.join([service.name for service in service_types])}\n\n"
+                        f"📋 Status: Pending Approval\n"
+                        f"⏳ You will receive a confirmation email once approved by admin.\n\n"
+                        f"📍 Location: Glamour Touch Salon\n"
+                        f"📞 Contact: +977-98xxxxxxxx\n\n"
+                        f"You can manage your appointments from your dashboard:\n"
+                        f"http://127.0.0.1:8000/dashboard/\n\n"
+                        f"Thank you for choosing Glamour Touch!\n"
+                        f"We look forward to serving you!\n\n"
+                        f"Best regards,\n"
+                        f"Glamour Touch Team"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=False,  # Changed to False to see errors
+                )
+                print(f"Email successfully sent to: {user.email}")
+            except Exception as e:
+                print(f"Failed to send booking confirmation email: {e}")
+                print(f"User email: {user.email}")
+                print(f"Email settings: {settings.EMAIL_HOST_USER}")
+            
             messages.success(
                 request,
-                "Your appointment has been booked and confirmed! "
-                "Please check your email for schedule details. "
-                "You can also check your appointment status and details anytime from your account. "
-                "Kindly arrive 10 minutes before your appointment time."
-                "Thank you for choosing us!"
+                "Your appointment has been submitted successfully! "
+                "It is now pending admin approval. You will receive a confirmation once approved."
             )
         else:
             messages.error(
                 request,
                 "The selected time slot is not available. "
-                "Please check your email and book another appointment."
+                "Please choose a different time."
             )
 
         return redirect('appointments')
@@ -300,6 +359,40 @@ def login_view(request):
         else:
             return redirect('/dashboard/')
 
+    # Send email notification when someone visits login page
+    if request.method == 'GET':
+        try:
+            # Get visitor info
+            visitor_ip = request.META.get('REMOTE_ADDR', 'Unknown')
+            user_agent = request.META.get('HTTP_USER_AGENT', 'Unknown')[:100]  # Limit length
+            
+            send_mail(
+                subject="🔐 Login Page Visit - Glamour Touch",
+                message=(
+                    f"Dear Admin,\n\n"
+                    f"🔐 LOGIN PAGE ACTIVITY 🔐\n\n"
+                    f"Someone has visited the login page:\n\n"
+                    f"📊 Visit Details:\n"
+                    f"URL: http://127.0.0.1:8000/login/\n"
+                    f"Time: {timezone.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+                    f"IP Address: {visitor_ip}\n"
+                    f"Device: {user_agent}\n\n"
+                    f"💡 This indicates user interest in accessing your beauty parlour system.\n\n"
+                    f"📈 Business Insight:\n"
+                    f"• Track peak login times\n"
+                    f"• Monitor user engagement\n"
+                    f"• Identify potential customers\n\n"
+                    f"Regards,\n"
+                    f"Glamour Touch System"
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[settings.ADMIN_EMAIL],
+                fail_silently=True,
+            )
+        except Exception as e:
+            # Log error but don't break the login page
+            print(f"Failed to send login visit notification: {e}")
+
     if request.method == 'POST':
         email = request.POST.get('username')
         password = request.POST.get('password')
@@ -312,6 +405,32 @@ def login_view(request):
                 return render(request, 'auth/login.html')
 
             login(request, user)
+            
+            # Send login success notification
+            try:
+                send_mail(
+                    subject="✅ Successful Login - Glamour Touch",
+                    message=(
+                        f"Dear Admin,\n\n"
+                        f"✅ LOGIN SUCCESSFUL ✅\n\n"
+                        f"User has successfully logged in:\n\n"
+                        f"👤 User Details:\n"
+                        f"Name: {user.get_full_name() or user.email}\n"
+                        f"Email: {user.email}\n"
+                        f"Role: {'Admin/Staff' if user.is_staff or user.is_superuser else 'Customer'}\n"
+                        f"Time: {timezone.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+                        f"IP Address: {request.META.get('REMOTE_ADDR', 'Unknown')}\n\n"
+                        f"🎯 User redirected to:\n"
+                        f"{'Admin Panel' if user.is_staff or user.is_superuser else 'Customer Dashboard'}\n\n"
+                        f"Regards,\n"
+                        f"Glamour Touch System"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[settings.ADMIN_EMAIL],
+                    fail_silently=True,
+                )
+            except Exception as e:
+                print(f"Failed to send login success notification: {e}")
 
             # Redirect based on real Django flags
             if user.is_superuser or user.is_staff:
@@ -320,6 +439,33 @@ def login_view(request):
                 return redirect('/dashboard/')
 
         else:
+            # Send failed login attempt notification
+            try:
+                send_mail(
+                    subject="❌ Failed Login Attempt - Glamour Touch",
+                    message=(
+                        f"Dear Admin,\n\n"
+                        f"❌ FAILED LOGIN ATTEMPT ❌\n\n"
+                        f"Someone tried to login but failed:\n\n"
+                        f"🚨 Attempt Details:\n"
+                        f"Email Used: {email}\n"
+                        f"Time: {timezone.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+                        f"IP Address: {request.META.get('REMOTE_ADDR', 'Unknown')}\n"
+                        f"Device: {request.META.get('HTTP_USER_AGENT', 'Unknown')[:100]}\n\n"
+                        f"⚠️ Security Note:\n"
+                        f"• Multiple failed attempts may indicate brute force attacks\n"
+                        f"• Monitor for suspicious activity\n"
+                        f"• Consider IP blocking if necessary\n\n"
+                        f"Regards,\n"
+                        f"Glamour Touch System"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[settings.ADMIN_EMAIL],
+                    fail_silently=True,
+                )
+            except Exception as e:
+                print(f"Failed to send failed login notification: {e}")
+                
             messages.error(request, "Invalid email or password")
 
     return render(request, 'auth/login.html')
