@@ -36,10 +36,6 @@ DEFAULT_FROM_EMAIL = 'Glamour Touch <glamourtouch58@gmail.com>'
 ADMIN_EMAIL = 'admin@glamourtouchnepal.com'
 
 
-
-
-
-
 # APPLICATIONS
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -129,7 +125,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'salon_db',
         'USER': 'root',  # Default MySQL username is 'root'
-        'PASSWORD': '123456789#',  # Replace with your MySQL root password
+        'PASSWORD': '',  # Replace with your MySQL root password
         'HOST': 'localhost',
         'PORT': '3306',
         'OPTIONS': {
